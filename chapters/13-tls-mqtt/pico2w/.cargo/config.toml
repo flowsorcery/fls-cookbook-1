@@ -1,0 +1,14 @@
+[target.'cfg(all(target_arch = "arm", target_os = "none"))']
+linker = "../../../scripts/pico2w-linker.sh"
+runner = "../../../scripts/pico2w-runner.sh"
+rustflags = [
+    "-C", "linker-flavor=ld.lld",
+    "-C", "link-arg=-Tlink.x",
+    "-C", "link-arg=-Tdefmt.x",
+]
+
+[build]
+target = "thumbv8m.main-none-eabihf"
+
+[env]
+DEFMT_LOG = "info"

@@ -1,0 +1,25 @@
+// Chapter 16 (OTA) — the trial-boot pattern: the new image only commits when
+// the machine proves the hardware works. failed refuses to commit AND
+// refuses to pet the watchdog: WDT reset -> embassy-boot rolls back.
+// updating stages an image only on a charger and swaps it on a signed proof.
+
+initial;
+
+initial => trial_boot.bring_up;
+
+trial_boot {
+  bring_up : entry/ run_self_test;
+  bring_up => failed : boot_fail;
+}
+
+failed : entry/ refuse_wdt;
+
+running;
+
+updating : entry/ begin_staging;
+
+trial_boot          => failed           : button_short;
+trial_boot.bring_up => running          : trial_ok / mark_booted;
+running             => updating         : ota_begin [charger_attached];
+updating            => running          : ota_abort;
+updating            => trial_boot       : ota_done / verify_and_swap;

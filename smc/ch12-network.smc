@@ -1,0 +1,25 @@
+// Chapter 12 — the NetworkHsm: instant hierarchical cancellation.
+// WifiDown is caught by the WifiConnected superstate from any MQTT child,
+// tearing the session down cleanly; backoff sits between retries.
+
+initial;
+
+initial => Disconnected;
+
+Disconnected : entry/ wifi_reconnect;
+
+WifiConnected {
+  MqttConnecting : entry/ connect_mqtt;
+  MqttConnected  : entry/ mqtt_online;
+  Backoff        : entry/ arm_backoff;
+
+  MqttConnecting => MqttConnected  : mqtt_up;
+  MqttConnecting => Backoff        : mqtt_down;
+  MqttConnected  => MqttConnecting : mqtt_down;
+  MqttConnected  => Backoff        : publish_timeout [attempts < 3];
+  MqttConnected  => MqttConnecting : publish_timeout [attempts >= 3];
+  Backoff        => MqttConnecting : timer_elapsed;
+}
+
+Disconnected  => MqttConnecting : wifi_up;
+WifiConnected => Disconnected   : wifi_down;

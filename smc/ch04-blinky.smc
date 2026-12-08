@@ -1,0 +1,15 @@
+// Chapter 4 — the combining example: a timer-driven blink machine
+// with a button that pauses/resumes it in Idle. (Matches 04-first-machine.)
+
+initial;
+Idle   : entry/ set_led_low;
+LedOn  : entry/ set_led_high;
+LedOff : entry/ set_led_low;
+
+initial => LedOn;
+
+LedOn  => LedOff : timer_elapsed;
+LedOff => LedOn  : timer_elapsed;
+LedOn  => Idle   : button_pressed;
+LedOff => Idle   : button_pressed;
+Idle   => LedOn  : button_pressed;

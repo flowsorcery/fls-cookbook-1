@@ -1,0 +1,43 @@
+// Chapter 9 — BME280 sensor bring-up, sampling, and bus-fault policy.
+// Initializing runs WHO_AM_I, calibration, and CTRL_MEAS with 3 retries;
+// Active catches 5 consecutive sample errors into SensorFault for recovery.
+
+initial;
+Idle : entry/ led_off;
+
+initial => Idle;
+
+Initializing : entry/ reset_attempts {
+  Probing     : entry/ probe_who_am_i;
+  Calibrating : entry/ read_calib;
+  Configuring : entry/ start_measure;
+  Backoff     : entry/ arm_backoff;
+
+  Probing     => Calibrating : step_ok;
+  Calibrating => Configuring : step_ok;
+  Probing     => Backoff     : timeout [attempts < 3];
+  Calibrating => Backoff     : timeout [attempts < 3];
+  Configuring => Backoff     : timeout [attempts < 3];
+  Backoff     => Probing     : timer_elapsed;
+}
+
+Active : entry/ reset_faults {
+  Sensing  : entry/ led_solid;
+  Overtemp : entry/ led_fast;
+
+  Sensing  => Overtemp : sample [temp_centi > 4000];
+  Overtemp => Sensing  : sample [temp_centi <= 3800];
+}
+
+SensorFault : entry/ arm_recovery;
+
+Idle                     => Initializing.Probing : start;
+Idle                     => Initializing.Probing : button_pressed;
+Initializing.Configuring => Active.Sensing       : step_ok;
+Initializing             => SensorFault          : timeout [attempts >= 3];
+Initializing             => Idle                 : abort;
+Active                   => SensorFault          : sample_err [faults >= 5];
+Active                   => Idle                 : button_pressed;
+Active                   => Idle                 : abort;
+SensorFault              => Initializing.Probing : timer_elapsed;
+SensorFault              => Idle                 : abort;

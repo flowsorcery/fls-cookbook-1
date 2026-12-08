@@ -1,0 +1,31 @@
+name: fls-cookbook-1 CI
+
+on:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  host-and-arm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+          targets: thumbv8m.main-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+      - name: Run host unit tests across all actors crates & W61 driver
+        run: |
+          cargo test --manifest-path crates/w61/Cargo.toml
+          for d in chapters/*/actors; do
+            echo "=== Testing $d ==="
+            (cd "$d" && cargo test)
+          done
+      - name: Check ARM Cortex-M33 board crates (Pico 2 W & Nucleo-U545RE)
+        run: |
+          for d in chapters/*/pico2w chapters/*/nucleo_u545; do
+            echo "=== Checking $d ==="
+            (cd "$d" && cargo check --target thumbv8m.main-none-eabihf)
+          done

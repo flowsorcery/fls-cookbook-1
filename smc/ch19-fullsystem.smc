@@ -1,0 +1,36 @@
+// Chapter 19 (Full Systems) — supervisor HSM (NetworkHsm runs as sibling).
+// trial_boot runs self-test before mark_booted commits OTA; failed withholds
+// WDT petting so the bootloader rolls back on reset.
+
+initial;
+initial => trial_boot.bring_up;
+
+trial_boot {
+  bring_up : entry/ run_self_test;
+  bring_up => failed : boot_fail;
+}
+failed : entry/ refuse_wdt;
+
+operational_mode {
+  initial;
+  initial => sensing;
+
+  sensing  : entry/ cadence_fast;
+  standby  : entry/ cadence_slow;
+  updating : entry/ begin_staging;
+
+  sensing -> sensing  : sample_ready [temp_hot] / alert_overtemp;
+  sensing -> sensing  : sample_ready [network_ready] / publish;
+  sensing -> sensing  : sample_ready / ring_push;
+  sensing => standby  : button_short;
+  standby => sensing  : button_short;
+  sensing => updating : ota_begin [charging];
+}
+low_power : entry/ ordered_teardown;
+
+trial_boot                => failed           : button_short;
+trial_boot.bring_up       => operational_mode : trial_ok / mark_booted;
+operational_mode.updating => trial_boot       : ota_done;
+operational_mode          => low_power        : battery_low;
+low_power => operational_mode : charger_attached [charging];
+low_power => operational_mode : button_short;

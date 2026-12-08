@@ -1,0 +1,17 @@
+// Chapter 5 — the combining example: a traffic-light sequencer.
+// Tick drives the cycle; a pedestrian request is honored only in Green.
+// Entry and exit actions own the outputs: a lamp turns off on its exit
+// action, whichever transition leaves it.
+
+initial;
+
+initial => Red;
+
+Red:    entry/ red_on  exit/ red_off;
+Green:  entry/ green_on exit/ green_off;
+Amber:  entry/ amber_on exit/ amber_off;
+
+Red    => Green : tick;
+Green  => Amber : tick;
+Amber  => Red   : tick;
+Green  => Amber : pedestrian;

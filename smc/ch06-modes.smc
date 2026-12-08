@@ -1,0 +1,38 @@
+// Chapter 6 — the combining example: modes plus a settings submenu.
+// Cancel belongs to the Active family (one arm, every child inherits it);
+// Back belongs to the Menu family; the draft is loaded when Editing is
+// entered and written only on confirm (commit-on-confirm,
+// discard-on-cancel). The Active family owns the lamp: its entry and
+// exit actions run once for all three children.
+
+initial;
+Standby;
+
+initial => Standby;
+
+Standby => Running : start;
+
+Active : entry/ led_on exit/ led_off {
+  Running, Paused;
+  Menu {
+    Choosing;
+    Editing : entry/ load_setting;
+
+    Choosing => Choosing [type=internal]: up / cursor_up;
+    Choosing => Choosing [type=internal]: down / cursor_down;
+    Choosing => Editing : select;
+
+    Editing => Editing [type=internal]: up / draft_up;
+    Editing => Editing [type=internal]: down / draft_down;
+    Editing  => Choosing : back;
+    Editing  => Choosing : confirm / write_setting;
+  };
+
+  Running => Paused : pause;
+  Paused  => Running: resume;
+  Running => Menu   : open_menu;
+  Menu    => Running: close;
+}
+
+Active  => Standby : cancel;
+Standby => Running : wake;

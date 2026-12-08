@@ -1,0 +1,29 @@
+[package]
+name = "ch15_multicore-esp32s3"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+defmt = "1"
+embassy-executor = { version = "0.10", features = ["defmt"] }
+embassy-time = { version = "0.5", features = ["defmt", "defmt-timestamp-uptime", "tick-hz-1_000_000", "generic-queue-16"] }
+esp-hal = { version = "1.2", features = ["esp32s3", "unstable"] }
+esp-rtos = { version = "0.4", features = ["esp32s3", "embassy", "defmt"] }
+esp-bootloader-esp-idf = { version = "0.6", features = ["esp32s3"] }
+esp-println = { version = "0.18", features = ["esp32s3", "defmt-espflash"] }
+esp-backtrace = { version = "0.20", features = ["esp32s3", "panic-handler", "defmt"] }
+embassy-sync = { version = "0.8", features = ["defmt"] }
+embassy-futures = "0.1"
+static_cell = "2"
+ch15_multicore-actors = { path = "../actors" }
+cookbook-boards = { path = "../../../boards", features = ["esp32s3", "multicore"] }
+
+[profile.release]
+debug = 2
+
+[profile.dev]
+opt-level = "s"
+
+[patch.crates-io]
+proc-macro-error2 = { path = "../../../vendor/proc-macro-error2" }

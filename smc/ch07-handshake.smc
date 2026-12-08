@@ -1,0 +1,39 @@
+// Chapter 7 — the combining example: the loopback command-response engine.
+// Every step lives under `initializing`, which owns the retry budget:
+// a timeout restarts the sequence (guarded by attempts), the button aborts
+// from any step, and backoff is itself a state — a delay is a duration.
+
+initial;
+Idle, Failed;
+Ready : entry/ led_on exit/ led_off;
+
+initial => Idle;
+
+initializing : entry/ reset_attempts {
+  SyncAt      : entry/ send_at;
+  DisableEcho : entry/ send_ate0;
+  CheckSim    : entry/ send_cpin;
+  Backoff;
+
+  SyncAt       => DisableEcho : step_ok;
+  DisableEcho  => CheckSim    : step_ok;
+
+  SyncAt      => Backoff : timeout [attempts < 3];
+  DisableEcho => Backoff : timeout [attempts < 3];
+  CheckSim    => Backoff : timeout [attempts < 3];
+
+  Backoff => SyncAt : after 1s;
+}
+
+Idle   => initializing.SyncAt : start;
+Failed => initializing.SyncAt : start;
+initializing.CheckSim => Ready : step_ok;
+initializing => Failed : timeout [attempts >= 3];
+
+initializing => Idle : abort;
+Ready => Idle   : abort;
+
+Idle   => initializing.SyncAt : button_pressed;
+Failed => initializing.SyncAt : button_pressed;
+initializing => Idle : button_pressed;
+Ready => Idle : button_pressed;

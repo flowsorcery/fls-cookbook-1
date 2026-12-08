@@ -1,0 +1,26 @@
+[package]
+name = "edgelink-w61"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "The ST67W611M1 (X-NUCLEO-67W61M1) wifi coprocessor driver for FlowSorcery: the spisync SPI framing (ported from ST/Qualcomm's Apache-2.0 C), the ESP-AT-dialect command engine, and an AT-TCP socket"
+license = "Apache-2.0"
+authors = ["Li Wei <oldrev@gmail.com>"]
+
+[lib]
+name = "w61"
+
+[dependencies]
+embassy-time = "0.5"
+embassy-futures = "0.1.2"
+critical-section = "1"
+
+[features]
+default = []
+fake = []
+
+[dev-dependencies]
+embassy-time = { version = "0.5", features = ["std", "generic-queue-16"] }
+futures = "0.3"
+critical-section = { version = "1", features = ["std"] }
+edgelink-w61 = { path = ".", features = ["fake"] }

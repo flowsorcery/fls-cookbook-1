@@ -1,0 +1,12 @@
+// Chapter 6, Recipe 6.2 — a self-resetting countdown.
+// Entering Lit starts the wait; leaving and coming back starts it again.
+
+initial;
+
+initial => Off;
+
+Off => Lit : button_pressed;
+
+Lit : entry/ led_on exit/ led_off;
+
+Lit => Off : after 10s;

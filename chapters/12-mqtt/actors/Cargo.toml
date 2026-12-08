@@ -1,0 +1,15 @@
+[package]
+name = "ch12_mqtt-actors"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+default = []
+embassy = []
+
+[dependencies]
+statig = { version = "0.4", default-features = false, features = ["macro"] }
+
+[patch.crates-io]
+proc-macro-error2 = { path = "../../../vendor/proc-macro-error2" }

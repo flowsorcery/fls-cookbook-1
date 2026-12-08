@@ -1,0 +1,23 @@
+// Chapter 11 — the battery-aware sensor device (combining example).
+// operational_mode is the supervisor superstate: BatteryLow is caught for
+// every child; low_power's entry tears the device down; the charger wakes
+// it. On the bench a short press stands in for the battery and the charger.
+
+initial;
+
+initial => Sensing;
+
+operational_mode {
+  Sensing    : entry/ start_sampler;
+  Publishing : entry/ connect_network;
+
+  Sensing    => Publishing : sample_ready;
+  Publishing => Sensing    : published;
+}
+
+LowPower : entry/ shut_down_radios;
+
+operational_mode => LowPower : battery_low;
+operational_mode => LowPower : button_short;
+LowPower         => Sensing  : charger_attached;
+LowPower         => Sensing  : button_short;

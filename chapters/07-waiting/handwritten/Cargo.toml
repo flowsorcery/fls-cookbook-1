@@ -1,0 +1,11 @@
+[package]
+name = "ch07_waiting-handwritten"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+statig = { version = "0.4", default-features = false, features = ["macro"] }
+
+[patch.crates-io]
+proc-macro-error2 = { path = "../../../vendor/proc-macro-error2" }

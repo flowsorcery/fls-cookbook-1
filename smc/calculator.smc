@@ -1,0 +1,81 @@
+initial;
+Shutdown;
+on {
+  initial;
+  ready {
+    initial;
+    begin
+    result
+    initial => begin;
+  }
+  operand1 {
+    zero1
+    int1
+    frac1
+    negated1
+  }
+  opEntered
+  operand2 {
+    zero2
+    int2
+    frac2
+    negated2
+  }
+  error
+
+  initial => ready;
+}
+
+initial => on;
+
+on => on : C;
+on => Shutdown : OFF;
+
+on.ready.begin => on.operand1.negated1 : OPER [key == minus];
+on.ready => on.operand1.zero1 : DIGIT_0;
+on.ready => on.operand1.int1 : DIGIT_1_9;
+on.ready => on.operand1.frac1 : POINT;
+on.ready => on.opEntered : OPER;
+
+on.operand1 => on.ready : CE;
+on.operand1 => on.opEntered : OPER;
+on.operand1 => on.ready.result : EQUALS;
+
+on.operand1.zero1 => on.operand1.int1 : DIGIT_1_9;
+on.operand1.zero1 => on.operand1.frac1 : POINT;
+
+on.operand1.int1 => on.operand1.frac1 : POINT;
+on.operand1.int1 => on.operand1.int1 : DIGIT_0;
+on.operand1.int1 => on.operand1.int1 : DIGIT_1_9;
+
+on.operand1.frac1 => on.operand1.frac1 : DIGIT_0;
+on.operand1.frac1 => on.operand1.frac1 : DIGIT_1_9;
+
+on.operand1.negated1 => on.operand1.zero1 : DIGIT_0;
+on.operand1.negated1 => on.operand1.int1 : DIGIT_1_9;
+on.operand1.negated1 => on.operand1.frac1 : POINT;
+
+on.opEntered => on.operand2.zero2 : DIGIT_0;
+on.opEntered => on.operand2.int2 : DIGIT_1_9;
+on.opEntered => on.operand2.frac2 : POINT;
+on.opEntered => on.operand2.negated2 : OPER [key == minus];
+
+on.operand2 => on.opEntered : CE;
+on.operand2 => on.ready.result : EQUALS [eval_ok];
+on.operand2 => on.error : EQUALS [eval_fail];
+on.operand2 => on.opEntered : OPER [eval_ok];
+on.operand2 => on.error : OPER [eval_fail];
+
+on.operand2.zero2 => on.operand2.int2 : DIGIT_1_9;
+on.operand2.zero2 => on.operand2.frac2 : POINT;
+
+on.operand2.int2 => on.operand2.frac2 : POINT;
+on.operand2.int2 => on.operand2.int2 : DIGIT_0;
+on.operand2.int2 => on.operand2.int2 : DIGIT_1_9;
+
+on.operand2.frac2 => on.operand2.frac2 : DIGIT_0;
+on.operand2.frac2 => on.operand2.frac2 : DIGIT_1_9;
+
+on.operand2.negated2 => on.operand2.zero2 : DIGIT_0;
+on.operand2.negated2 => on.operand2.int2 : DIGIT_1_9;
+on.operand2.negated2 => on.operand2.frac2 : POINT;

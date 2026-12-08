@@ -1,0 +1,124 @@
+[package]
+name = "cookbook-boards"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Shared Book 1 BSP across Raspberry Pi Pico 2 W (RP2350), ESP32-S3-DevKitC-1, and ST Nucleo-U545RE-Q"
+
+[features]
+default = []
+
+# Board selectors (mutually exclusive via compile_error! in src/lib.rs):
+pico2w = ["dep:embassy-rp", "dep:cortex-m"]
+nucleo_u545 = [
+  "dep:embassy-stm32",
+  "dep:cortex-m",
+  "cortex-m/critical-section-single-core",
+]
+esp32s3 = ["dep:esp-hal", "dep:esp-rtos", "dep:esp-bootloader-esp-idf"]
+
+# Legacy pico2w WiFi alias (keeps `--features pico2w,wifi` working):
+wifi = [
+  "dep:cyw43",
+  "dep:cyw43-pio",
+  "dep:cyw43-setup",
+  "dep:embassy-net",
+  "dep:static_cell",
+]
+
+# Shared target-agnostic capability features:
+sensors = ["dep:embassy-embedded-hal", "dep:static_cell"]
+usb = []
+power = []
+wdt = []
+multicore = []
+trace = []
+
+# Board-qualified target-safe profiles:
+pico2w-usb = ["pico2w", "usb", "dep:embassy-usb", "dep:static_cell"]
+nucleo-usb = ["nucleo_u545", "usb", "dep:embassy-usb", "dep:static_cell"]
+esp32s3-usb = ["esp32s3", "usb"]
+
+pico2w-wifi = ["pico2w", "wifi"]
+nucleo-wifi = ["nucleo_u545", "dep:edgelink-w61", "dep:embedded-alloc"]
+esp32s3-wifi = [
+  "esp32s3",
+  "dep:esp-radio",
+  "esp-rtos/esp-radio",
+  "dep:esp-alloc",
+  "dep:embassy-net",
+  "dep:static_cell",
+]
+
+pico2w-ota = [
+  "pico2w-usb",
+  "wdt",
+  "dep:embassy-boot",
+  "embassy-boot/ed25519-dalek",
+  "dep:embassy-boot-rp",
+  "dep:embassy-embedded-hal",
+]
+nucleo-ota = [
+  "nucleo-usb",
+  "wdt",
+  "dep:embassy-boot",
+  "embassy-boot/ed25519-dalek",
+  "dep:embassy-boot-stm32",
+  "dep:embassy-embedded-hal",
+]
+esp32s3-ota = [
+  "esp32s3-usb",
+  "wdt",
+  "dep:esp-storage",
+  "esp-bootloader-esp-idf/embedded-storage",
+  "dep:ed25519-dalek",
+]
+
+pico2w-trace = ["pico2w-usb", "trace"]
+nucleo-trace = ["nucleo-usb", "trace"]
+esp32s3-trace = ["esp32s3-usb", "trace"]
+
+pico2w-full = ["pico2w-ota", "pico2w-wifi", "power", "multicore", "pico2w-trace"]
+nucleo-full = ["nucleo-ota", "power", "nucleo-trace"]
+esp32s3-full = ["esp32s3-ota", "esp32s3-wifi", "power", "multicore", "esp32s3-trace"]
+
+[dependencies]
+defmt = "1"
+embassy-executor = { version = "0.10", features = ["defmt"] }
+embassy-time = { version = "0.5", features = ["defmt"] }
+embassy-sync = { version = "0.8", features = ["defmt"] }
+
+# Shared optional capability dependencies (target-safe):
+embassy-embedded-hal = { version = "0.6", optional = true }
+static_cell = { version = "2", optional = true }
+embassy-net = { version = "0.9.1", default-features = false, features = ["defmt", "tcp", "udp", "dhcpv4", "dns", "medium-ethernet", "proto-ipv4"], optional = true }
+
+# ARM Cortex-M33 board HALs & peripherals (never activated by esp32s3*):
+embassy-rp = { version = "0.10", features = ["defmt", "rp235xa", "time-driver", "critical-section-impl", "unstable-pac"], optional = true }
+embassy-stm32 = { version = "0.6", features = ["defmt", "stm32u545re", "time-driver-any", "memory-x", "exti", "unstable-pac"], optional = true }
+cortex-m = { version = "0.7", optional = true }
+embassy-usb = { version = "0.6", default-features = false, features = ["defmt"], optional = true }
+embassy-boot = { version = "0.7", features = ["defmt"], optional = true }
+embassy-boot-rp = { version = "0.10", features = ["defmt"], optional = true }
+embassy-boot-stm32 = { version = "0.8", features = ["defmt"], optional = true }
+
+# Optional CYW43 WiFi stack (pico2w + wifi / pico2w-wifi):
+cyw43 = { version = "0.7", features = ["defmt"], optional = true }
+cyw43-pio = { version = "0.10", features = ["defmt"], optional = true }
+cyw43-setup = { version = "0.1", default-features = false, features = ["wifi"], optional = true }
+
+# Optional X-NUCLEO-67W61M1 SPI WiFi shield (nucleo-wifi):
+edgelink-w61 = { path = "../crates/w61", optional = true }
+embedded-alloc = { version = "0.7.0", default-features = false, features = ["tlsf"], optional = true }
+
+# Xtensa ESP32-S3 HAL & peripherals (never activated by pico2w* or nucleo*):
+esp-hal = { version = "1.2", features = ["esp32s3", "unstable", "defmt"], optional = true }
+esp-rtos = { version = "0.4", features = ["esp32s3", "embassy", "defmt"], optional = true }
+esp-bootloader-esp-idf = { version = "0.6", features = ["esp32s3", "defmt"], optional = true }
+esp-radio = { version = "1.0.0-beta.1", features = ["esp32s3", "unstable", "wifi", "esp-alloc", "defmt"], optional = true }
+esp-alloc = { version = "0.11", features = ["esp32s3"], optional = true }
+esp-storage = { version = "0.10", features = ["esp32s3", "embedded-storage", "defmt"], optional = true }
+ed25519-dalek = { version = "2", default-features = false, features = ["digest"], optional = true }
+
+[patch.crates-io]
+proc-macro-error2 = { path = "../vendor/proc-macro-error2" }

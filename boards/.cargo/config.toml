@@ -1,0 +1,5 @@
+# Default target for ARM Cortex-M33 boards (pico2w, nucleo_u545).
+# For ESP32-S3, pass (use `alloc,core` for `esp32s3-wifi` / `esp32s3-full`):
+#   cargo +esp check --target xtensa-esp32s3-none-elf -Z build-std=alloc,core --features esp32s3 --release
+[build]
+target = "thumbv8m.main-none-eabihf"

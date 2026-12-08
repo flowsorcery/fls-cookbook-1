@@ -1,0 +1,22 @@
+// Chapter 18 — parallel regions: one machine holds two coordinates.
+// `link` and `sampling` change together or one at a time; the compiler
+// builds the cross-product of their states, four leaves, under one state.
+
+initial;
+
+logger.parallel : entry/ boot {
+  link {
+    offline
+    online
+    offline => online : link_up / note_link;
+    online => offline : link_down / note_link;
+  },
+  sampling {
+    idle
+    streaming
+    idle => streaming : start / note_sampling;
+    streaming => idle : stop / note_sampling;
+  }
+};
+
+initial => logger;
