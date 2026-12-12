@@ -35,7 +35,7 @@ Five host tests in `actors/src/lib.rs`; each is named with what its body asserts
 
 - Runs the real `smc-statig`-generated `calculator` module on all three boards, with the `CalcAlu` integer evaluator, the button, the LEDs and a USB console (CDC-ACM on the ARM boards, USB-Serial-JTAG on the ESP32-S3).
 - `parallel.smc` is compiled and tested on the host only. The calculator's arithmetic lives in each board's `main.rs`, outside the crate the host tests build, so the tests set its verdicts by hand.
-- No chart in the repository uses history, choice, `defer`, raised events or a `bind` block; Book 1's Chapter 18 describes them from the cookbook's reference, `docs/smc-dsl-spec-v3.md`.
+- No chart in the repository uses history, choice, `defer`, raised events or a `bind` block; Book 1's Chapter 18 describes them from Appendix C of the book. The specification has one text, at <https://flowsorcery.com/smc-dsl>; `docs/smc-dsl-spec-v3.md` says so.
 
 ## Commands
 
